@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff69b4">
+<title>きらプリ♡</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:12px;
+ background:linear-gradient(135deg,#ffe0f2,#e8d5ff);
+ font-family:sans-serif;color:#bd3986;
+ text-align:center;
+}
+main{max-width:600px;margin:auto}
+h1{font-size:32px;text-shadow:2px 2px white}
+canvas{
+ width:100%;height:auto;
+ background:#fff5fa;
+ border:4px solid white;
+ border-radius:16px;
+ touch-action:none;
+}
+button,.pick{
+ display:inline-block;
+ background:white;color:#bd3986;
+ border:2px solid #f3a4d0;
+ border-radius:12px;
+ padding:12px;margin:3px;
+ font-size:16px;font-weight:bold;
+}
+.pick,.save{
+ background:#ed69ad;color:white;
+ padding:14px;width:95%;
+}
+.active{background:#ed69ad;color:white}
+.stamps button{font-size:25px;padding:9px}
+.colors button{width:38px;height:38px}
+section{margin:10px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>✨ きらプリ♡ ✨</h1>
+<label class="pick">
+📷 しゃしんをえらぶ
+<input type="file" id="photo"
+ accept="image/*" hidden>
+</label>
+<canvas id="canvas" width="600" height="450"></canvas>
+<section>
+<button id="stampMode" class="active"
+ onclick="setMode('stamp')">💗 スタンプ</button>
+<button id="penMode"
+ onclick="setMode('pen')">🖊 らくがき</button>
+<button id="glitterMode"
+ onclick="setMode('glitter')">✨ ラメペン</button>
+</section>
+<section class="stamps" id="stamps"></section>
+<section class="colors" id="colors"></section>
+<section>
+<button onclick="size=Math.max(15,size-10)">小 −</button>
+<button onclick="size=Math.min(180,size+10)">大 ＋</button>
+<button onclick="frame()">🎀 フレーム</button>
+<button onclick="undo()">↶ もどる</button>
+</section>
+<button class="save" onclick="save()">
+♡ できあがり・ほぞん ♡
+</button>
+<p>しゃしんは そとに おくられないよ♡</p>
+</main>
+<script>
+const c=document.getElementById('canvas');
+const ctx=c.getContext('2d');
+let mode='stamp',stamp='💗';
+let color='#ff369d',size=55;
+let history=[],drawing=false,last=null;
+
+ctx.fillStyle='#fff0f8';
+ctx.fillRect(0,0,c.width,c.height);
+ctx.fillStyle='#cc6699';
+ctx.font='26px sans-serif';
+ctx.textAlign='center';
+ctx.fillText('しゃしんをえらんでね♡',300,230);
+
+document.getElementById('photo').onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ const url=URL.createObjectURL(file);
+ const img=new Image();
+ img.onload=()=>{
+  const scale=Math.min(1,1200/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*scale);
+  c.height=Math.round(img.height*scale);
+  ctx.drawImage(img,0,0,c.width,c.height);
+  history=[];
+  URL.revokeObjectURL(url);
+ };
+ img.onerror=()=>{
+  alert('しゃしんをひらけなかったよ');
+  URL.revokeObjectURL(url);
+ };
+ img.src=url;
+ e.target.value='';
+};
+
+function setMode(m){
+ mode=m;
+ ['stamp','pen','glitter'].forEach(v=>{
+  document.getElementById(v+'Mode')
+   .classList.toggle('active',v===m);
+ });
+}
+
+['💗','✨','🎀','⭐','💎','🦋','🌈',
+ '👑','🌸','🍒','LOVE','だいすき♡',
+ 'なかよし','かわいい♡'].forEach(s=>{
+ const b=document.createElement('button');
+ b.textContent=s;
+ b.onclick=()=>{stamp=s;setMode('stamp')};
+ document.getElementById('stamps').appendChild(b);
+});
+
+['#ff369d','#ffffff','#aa55ff',
+ '#44ccff','#ffe43c','#222222'].forEach(v=>{
+ const b=document.createElement('button');
+ b.style.background=v;
+ b.setAttribute('aria-label',v);
+ b.onclick=()=>{
+  color=v;
+  if(mode==='stamp')setMode('pen');
+ };
+ document.getElementById('colors').appendChild(b);
+});
+
+function remember(){
+ history.push(ctx.getImageData(0,0,c.width,c.height));
+ if(history.length>15)history.shift();
+}
+function undo(){
+ if(history.length)ctx.putImageData(history.pop(),0,0);
+}
+function point(e){
+ const r=c.getBoundingClientRect();
+ return [
+ (e.clientX-r.left)*c.width/r.width,
+ (e.clientY-r.top)*c.height/r.height
+ ];
+}
+function draw(p){
+ if(mode==='stamp'){
+  ctx.font='bold '+size+'px sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.strokeStyle='white';
+  ctx.lineWidth=3;
+  ctx.strokeText(stamp,...p);
+  ctx.fillStyle=color;
+  ctx.fillText(stamp,...p);
+ }else{
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  ctx.strokeStyle=color;
+  ctx.lineWidth=Math.max(3,size/5);
+  ctx.beginPath();
+  ctx.moveTo(...(last||p));
+  ctx.lineTo(p[0]+0.1,p[1]);
+  ctx.stroke();
+  if(mode==='glitter'){
+   for(let i=0;i<10;i++){
+    ctx.fillStyle=['white','#ffe57a','#ffc5ef'][i%3];
+    ctx.font=(8+Math.random()*14)+'px sans-serif';
+    ctx.fillText('✦',
+     p[0]+(Math.random()-.5)*size,
+     p[1]+(Math.random()-.5)*size);
+   }
+  }
+ }
+ last=p;
+}
+c.onpointerdown=e=>{
+ e.preventDefault();
+ remember();
+ drawing=true;
+ last=null;
+ c.setPointerCapture(e.pointerId);
+ draw(point(e));
+};
+c.onpointermove=e=>{
+ if(drawing&&mode!=='stamp')draw(point(e));
+};
+c.onpointerup=c.onpointercancel=()=>{
+ drawing=false;last=null;
+};
+
+function frame(){
+ remember();
+ ctx.strokeStyle='#ff83bd';
+ ctx.lineWidth=30;
+ ctx.strokeRect(0,0,c.width,c.height);
+ ctx.strokeStyle='white';
+ ctx.lineWidth=4;
+ ctx.setLineDash([6,12]);
+ ctx.strokeRect(15,15,c.width-30,c.height-30);
+ ctx.setLineDash([]);
+ ctx.font='42px sans-serif';
+ ctx.textAlign='center';
+ ctx.textBaseline='middle';
+ [[30,30],[c.width-30,30],
+ [30,c.height-30],
+ [c.width-30,c.height-30]].forEach(p=>{
+  ctx.fillText('🎀',...p);
+ });
+}
+function save(){
+ c.toBlob(blob=>{
+  if(!blob)return;
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='kirapuri-'+Date.now()+'.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+ },'image/png');
+}
+</script>
+</body>
+</html>
