@@ -111,4 +111,4 @@ $('big').onclick=()=>{$('width').value=Math.min(40,Number($('width').value)+3);$
 decorate=function(c,w,h,t){c.save();if(frameOn&&kFrame>=0)fancyFrame(c,w,h,kFrame);for(let i=0;i<sparks.length;i++){const q=sparks[i],z=(.5+.5*Math.sin(t/250+i*2))*Math.max(w,h)/40;c.fillStyle='white';c.font=Math.max(2,z)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(['✦','✧','♡','✳'][kSpark%4],q[0],q[1])}c.restore()};
 setMode(null);
 
-</script></body></html>
+</script><script src="effects-v4.js?v=20261217-4"></script></body></html>
