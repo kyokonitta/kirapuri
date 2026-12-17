@@ -1,7 +1,7 @@
 /* きらプリ♡ — 一発採用のペンギンPNGを使用。うさぎ含め他のスタンプは変更しない */
 (() => {
   'use strict';
-  const asset = 'assets/stamps/penguin.png?v=20261217-1';
+  const asset = 'assets/stamps/penguin.png?v=20261217-2';
   const penguin = new Image();
   penguin.src = asset;
   const priorButton = stampButton;
