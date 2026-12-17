@@ -123,7 +123,7 @@
     const spacing=kerning*scale, full=widths.reduce((s,x)=>s+x,0)+spacing*Math.max(0,chars.length-1);
     let cursor=180-full/2;
     c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineCap='round';
-    const tint=mix(color,'#fff',.55);
+    const tint=mix(color,'#ffffff',.55);
     for(let i=0;i<chars.length;i++){
       const ch=chars[i],mid=cursor+widths[i]/2,up=opts.wave?(Math.sin(i*1.35)*5):0;
       const shift=opts.arch?Math.abs(i-(chars.length-1)/2)*3:0;
