@@ -365,6 +365,19 @@
     const cols=['#ff6eaa','#ffad73','#ffe27b','#a4e9a7','#7cdfea','#aeb0ff','#d8a2f1'];
     const unit=Math.max(1.7,fx.r*.35);
     c.save();c.lineCap='round';c.lineJoin='round';
+    // 本体の七色はそのまま。透明なオーバーレイに柔らかい光だけを重ねる。
+    // 3.4秒で明るくなり、ゆっくり元に戻る。点滅や雲は追加しない。
+    const glow=(1-Math.cos(age*Math.PI*2/3400))/2;
+    c.save();
+    c.globalAlpha=.10+.13*glow;
+    c.strokeStyle='#fff8ff';
+    c.shadowColor='#f4dfff';
+    c.shadowBlur=unit*(4.5+2.3*glow);
+    c.lineWidth=unit*9.5;
+    c.beginPath();c.moveTo(chosen[0][0],chosen[0][1]);
+    for(let i=1;i<chosen.length;i++)c.lineTo(chosen[i][0],chosen[i][1]);
+    c.stroke();
+    c.restore();
     c.shadowColor='#fffaf6';c.shadowBlur=unit*2.5;
     for(let j=0;j<7;j++){
       const offset=(j-3)*unit;
