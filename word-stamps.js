@@ -204,7 +204,7 @@
     ctx.drawImage(sticker(stamp,wordColor),point[0]-width/2,point[1]-height/2,width,height);
     last=point;
   };
-  const css=document.createElement('style');css.textContent=\`
+  const css=document.createElement('style');css.textContent=`
     .word-color-palette{display:flex;align-items:center;gap:7px;margin:2px 0 7px;min-width:0}
     .word-color-label{font-size:12px;font-weight:800;color:#974d79;flex:none}
     .word-color-swatches{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 3px 5px;scrollbar-width:thin}
@@ -215,6 +215,6 @@
     .option-grid .word-sticker-preview{aspect-ratio:1.8!important;padding:0!important;background:#fffafc!important;border-radius:11px;overflow:hidden}
     .option-grid .word-sticker-preview canvas{width:100%;height:100%;object-fit:contain;display:block;background:transparent;pointer-events:none}
     .option-grid .word-sticker-preview.selected{outline:2px solid #de3b97;background:#ffedf8!important}
-  \`;document.head.append(css);
+  `;document.head.append(css);
   if(mode==='stamp')kRender();
 })();
