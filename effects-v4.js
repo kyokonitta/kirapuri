@@ -346,6 +346,23 @@
     c.fillStyle='#fffefa';c.beginPath();c.ellipse(-r*.34,-r*.42,r*.16,r*.09,-.8,0,7);c.fill();
     c.restore();
   }
+  // 指の移動点をなめらかに補間。虹の七色と光彩で同じ曲線を使う。
+  function smoothRainbowPath(c,pts) {
+    c.beginPath();
+    c.moveTo(pts[0][0],pts[0][1]);
+    if(pts.length===2){
+      c.lineTo(pts[1][0],pts[1][1]);
+      return;
+    }
+    for(let i=1;i<pts.length-1;i++){
+      c.quadraticCurveTo(
+        pts[i][0],pts[i][1],
+        (pts[i][0]+pts[i+1][0])/2,
+        (pts[i][1]+pts[i+1][1])/2
+      );
+    }
+    c.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+  }
   function rainbow(c,fx,now) {
     const pts=fx.points;
     if(!pts?.length)return;
@@ -365,17 +382,15 @@
     const cols=['#ff6eaa','#ffad73','#ffe27b','#a4e9a7','#7cdfea','#aeb0ff','#d8a2f1'];
     const unit=Math.max(1.7,fx.r*.35);
     c.save();c.lineCap='round';c.lineJoin='round';
-    // 本体の七色はそのまま。透明なオーバーレイに柔らかい光だけを重ねる。
-    // 3.4秒で明るくなり、ゆっくり元に戻る。点滅や雲は追加しない。
+    // 雲・星は描かず、透明なオーバーレイで光彩だけがゆっくり呼吸する。
     const glow=(1-Math.cos(age*Math.PI*2/3400))/2;
     c.save();
-    c.globalAlpha=.10+.13*glow;
+    c.globalAlpha=.08+.16*glow;
     c.strokeStyle='#fff8ff';
     c.shadowColor='#f4dfff';
-    c.shadowBlur=unit*(4.5+2.3*glow);
-    c.lineWidth=unit*9.5;
-    c.beginPath();c.moveTo(chosen[0][0],chosen[0][1]);
-    for(let i=1;i<chosen.length;i++)c.lineTo(chosen[i][0],chosen[i][1]);
+    c.shadowBlur=unit*(5.5+2.5*glow);
+    c.lineWidth=unit*7.5;
+    smoothRainbowPath(c,chosen);
     c.stroke();
     c.restore();
     c.shadowColor='#fffaf6';c.shadowBlur=unit*2.5;
@@ -387,13 +402,8 @@
         return [p[0]-dy/len*offset,p[1]+dx/len*offset];
       });
       c.strokeStyle=cols[j];c.lineWidth=unit*1.15;
-      c.beginPath();c.moveTo(shifted[0][0],shifted[0][1]);
-      for(let i=1;i<shifted.length;i++)c.lineTo(shifted[i][0],shifted[i][1]);
+      smoothRainbowPath(c,shifted);
       c.stroke();
-    }
-    if(age<1600){
-      const tip=chosen[chosen.length-1];
-      v4Star(c,tip[0]+unit*5,tip[1]-unit*2,unit*2.7,'#fffde1');
     }
     c.restore();
   }
