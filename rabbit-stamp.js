@@ -1,7 +1,7 @@
 /* きらプリ♡ — 承認された耳の長いピンクうさぎ画像（ねこ・パンダ・他スタンプ変更なし） */
 (() => {
   'use strict';
-  const asset = 'assets/stamps/rabbit.png?v=20261217-1';
+  const asset = 'assets/stamps/rabbit.png?v=20261217-2';
   const rabbit = new Image();
   rabbit.src = asset;
   const previousStampButton = stampButton;
