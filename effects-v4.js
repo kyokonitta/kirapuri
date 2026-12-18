@@ -324,7 +324,23 @@
     }
     c.restore();
   }
+  // 採用画像を直接重ねる。PNGが未登録・未読込の間は既存描画へフォールバックする。
+  const approvedFrameImages={};
+  const approvedFramePaths={
+    0:'./assets/frames/pink-ribbon.png',
+    1:'./assets/frames/sky-cloud-rainbow.png'
+  };
+  for(const [frameIndex,srcPath] of Object.entries(approvedFramePaths)){
+    const image=new Image();
+    image.onload=()=>{
+      approvedFrameImages[frameIndex]=image;
+      if(mode==='frame' && typeof kRender==='function')kRender();
+    };
+    image.onerror=()=>{ /* Keep existing illustrated frame if PNG is unavailable. */ };
+    image.src=srcPath;
+  }
   fancyFrame = function(c,w,h,which) {
+    if((which===0||which===1)&&approvedFrameImages[which]){c.drawImage(approvedFrameImages[which],0,0,w,h);return;}
     if(which===0){straightRibbonFrame(c,w,h);return;}
     const j=Math.max(0,Math.min(3,which)),z=Math.max(.65,Math.min(w,h)/110);
     const colors=[
