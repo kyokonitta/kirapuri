@@ -18,20 +18,19 @@
     images.set('weather:' + id, {image, label, fallback});
   }
 
-  // 既存の絵柄は残し、メニューの先頭を「どうぶつ → アイコン → ゆめかわ」に整理。
+  // まずはグルーピングだけを4分類に整理。既存の画像と描画処理は変更しない。
   const former = STAMP_SECTIONS['スタンプ'] || [];
   const animals = former.filter(id => id.startsWith('animal:'));
-  const dreamy = former.filter(id => id.startsWith('illustration:'));
-  const other = former.filter(id => !id.startsWith('animal:') && !id.startsWith('illustration:'));
+  const decorations = former.filter(id => !id.startsWith('animal:'));
+  const stamps = [...animals, ...defs.map(([id]) => 'weather:' + id), ...decorations];
   const emoji = STAMP_SECTIONS['えもじ'] || [];
   const words = STAMP_SECTIONS['ことば'] || [];
   for (const key of Object.keys(STAMP_SECTIONS)) delete STAMP_SECTIONS[key];
-  STAMP_SECTIONS['どうぶつ'] = animals;
-  STAMP_SECTIONS['アイコン'] = defs.map(([id]) => 'weather:' + id);
-  STAMP_SECTIONS['ゆめかわ'] = dreamy.concat(other);
+  STAMP_SECTIONS['ぜんぶ'] = [...new Set([...stamps, ...emoji, ...words])];
+  STAMP_SECTIONS['スタンプ'] = stamps;
   STAMP_SECTIONS['えもじ'] = emoji;
   STAMP_SECTIONS['ことば'] = words;
-  if (!STAMP_SECTIONS[stampSection]) stampSection = 'どうぶつ';
+  stampSection = 'ぜんぶ';
 
   const previousStampButton = stampButton;
   stampButton = function(value) {
