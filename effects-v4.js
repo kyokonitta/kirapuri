@@ -299,6 +299,31 @@
     bow(R-X(45),B-X(10),X(1.18));
     c.restore();
   }
+
+  // ゆめのそら：虹とシャボン玉（星を使わず淡い水色を維持）
+  function skyBubble(c,x,y,r){
+    c.save();
+    const fill=c.createRadialGradient(x-r*.32,y-r*.3,r*.05,x,y,r);
+    fill.addColorStop(0,'rgba(255,255,255,.36)');
+    fill.addColorStop(.65,'rgba(197,232,255,.26)');
+    fill.addColorStop(1,'rgba(206,181,255,.46)');
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+    c.fillStyle=fill;c.fill();
+    c.lineWidth=Math.max(1,r*.15);
+    c.strokeStyle='#c5b4f0';c.stroke();
+    c.beginPath();c.arc(x,y,r*.78,Math.PI*1.04,Math.PI*1.55);
+    c.strokeStyle='#ffd2f2';c.lineWidth=Math.max(1,r*.14);c.stroke();
+    c.restore();
+  }
+  function skyRainbow(c,x,y,rx,ry){
+    c.save();c.lineCap='butt';
+    const colors=['#f3b0d6','#f9c4b5','#fff0a3','#bde8b9','#a9e5eb','#b1c9f8','#d7bbef'];
+    for(let i=0;i<colors.length;i++){
+      c.beginPath();c.ellipse(x,y,rx-i*rx*.083,ry-i*ry*.09,0,Math.PI,Math.PI*2);
+      c.strokeStyle=colors[i];c.lineWidth=Math.max(1,rx*.08);c.stroke();
+    }
+    c.restore();
+  }
   fancyFrame = function(c,w,h,which) {
     if(which===0){straightRibbonFrame(c,w,h);return;}
     const j=Math.max(0,Math.min(3,which)),z=Math.max(.65,Math.min(w,h)/110);
@@ -328,14 +353,25 @@
     const across=Math.max(3,Math.floor((w-m*2)/(z*17)));
     for(let i=1;i<across;i++){
       const x=m+(w-m*2)*i/across;
-      if(j===1){v4Star(c,x,m,z*2.9,'#ffeaa8');v4Star(c,x,h-m,z*2.9,'#fff1ac');}
+      if(j===1){skyBubble(c,x,m,z*3.5);skyBubble(c,x,h-m,z*3.2);}
       else if(j===2){v4Flower(c,x,m,z*4.5,'#f7addb');v4Flower(c,x,h-m,z*4.5,'#d3b6ff');}
       else {v4Heart(c,x,m,z*3.3,'#fff7fa');v4Heart(c,x,h-m,z*3.3,'#fff7fa');}
     }
     if(j===0){v4Bow(c,w/2,m,z*10,'#f6a6cb');v4Bow(c,w-m,h-m,z*8,'#ef9fc6');
       v4Heart(c,m*1.9,h-m*1.7,z*5.5,'#f596be');}
-    if(j===1){v4Cloud(c,m*2.1,m*1.7,z*12);v4Cloud(c,w-m*1.6,h-m*1.8,z*10);
-      v4Star(c,w-m*2.3,m*2,z*5,'#ffdf70');v4Star(c,m*1.4,h-m*1.7,z*4,'#ffed91');}
+    if(j===1){
+      // 虹を先に描き、雲が虹の端を隠す配置にする。
+      skyRainbow(c,m*4.6,m*1.65,z*18,z*9.5);
+      skyRainbow(c,w-m*4.5,h-m*1.55,z*18,z*9.5);
+      v4Cloud(c,m*2.1,m*1.7,z*12);
+      v4Cloud(c,w-m*1.6,h-m*1.8,z*10);
+      const bubbles=[
+        [w-m*1.4,m*1.1,5],[w-m*2.5,m*3.8,3.1],
+        [m*1.5,h*.35,3.8],[w-m*1.3,h*.58,3.7],
+        [m*1.6,h-m*2.7,4.8],[w*.45,h-m*1.1,3.8]
+      ];
+      for(const [x,y,r] of bubbles)skyBubble(c,x,y,z*r);
+    }
     if(j===2){v4Flower(c,m*1.4,m*1.5,z*10,'#f7a2d9');v4Flower(c,w-m*1.3,h-m*1.6,z*10,'#bba5ed');
       v4Bow(c,w/2,h-m,z*8,'#efd0ff');}
     if(j===3){v4Bow(c,w/2,m,z*10,'#9ae7d9');v4Bow(c,m*1.3,h-m*1.4,z*7,'#f9c4dc');
