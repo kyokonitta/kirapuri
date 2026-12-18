@@ -276,7 +276,7 @@
     // ハートとパールを規則的に並べる。
     for(let i=1;i<=5;i++){
       const yy=T+(B-T)*i/6;
-      if(i%2) {heart(L,yy,X(1.0));heart(R,yy,X(1.0));}
+      if(i%2) {heart(L,yy,X(2.2));heart(R,yy,X(2.2));}
       else {dot(L,yy,X(12));dot(R,yy,X(12));}
     }
     for(let i=1;i<=5;i++)dot(L+(R-L)*i/6,B,X(10));
@@ -291,7 +291,7 @@
     }
     // 主役の大きなリボン、下部のハートと小リボン。
     bow(w/2,T-X(16),X(2.1));
-    heart(L+X(50),B-X(8),X(3.4));
+    heart(L+X(50),B-X(8),X(5.2));
     dot(L+X(10),B+X(24),X(15));
     dot(L+X(44),B+X(35),X(14));
     star(L+X(185),B-X(54),X(25));
