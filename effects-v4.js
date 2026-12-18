@@ -216,7 +216,91 @@
       c.moveTo(w-m,y);c.quadraticCurveTo(w-m+z*2.2,(y+end)/2,w-m,end);}
     c.stroke();
   }
+
+  // ピンクリボン：採用デザイン（直線的な帯・平面色・ハイライトなし）
+  // 描画サイズに応じて拡縮するため、縦長写真や小さなプレビューにも対応。
+  function straightRibbonFrame(c,w,h) {
+    const u=Math.min(w,h)/1000;
+    const X=n=>n*u, edge=Math.max(20,Math.min(w,h)*.058);
+    const L=edge, R=w-edge, T=edge, B=h-edge;
+    c.save();c.lineJoin='round';c.lineCap='round';
+    const dark='#9e3657', mid='#d85d91', pale='#ffd9e8', pink='#f995b8', white='#fff9eb';
+    function polygon(points,fill,stroke=dark,sw=X(6)){
+      c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+      c.fillStyle=fill;c.fill();if(sw){c.lineWidth=sw;c.strokeStyle=stroke;c.stroke();}
+    }
+    function line(points,col,width,dashes=null){
+      c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);
+      c.strokeStyle=col;c.lineWidth=width;c.setLineDash(dashes||[]);c.stroke();c.setLineDash([]);
+    }
+    function dot(x,y,r,fill=white,stroke=dark){
+      c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();
+      c.strokeStyle=stroke;c.lineWidth=X(3);c.stroke();
+    }
+    function heart(x,y,s){
+      c.save();c.translate(x,y);c.scale(s,s);
+      c.beginPath();c.moveTo(0,15);c.bezierCurveTo(-18,2,-21,-11,-10,-15);
+      c.bezierCurveTo(-4,-17,0,-13,0,-10);
+      c.bezierCurveTo(0,-13,5,-17,11,-15);
+      c.bezierCurveTo(22,-11,17,2,0,15);
+      c.fillStyle=pink;c.fill();c.strokeStyle=dark;c.lineWidth=2.4;c.stroke();c.restore();
+    }
+    function star(x,y,s){
+      polygon([[x,y-s],[x+s*.36,y-s*.33],[x+s,y],[x+s*.36,y+s*.33],[x,y+s],[x-s*.36,y+s*.33],[x-s,y],[x-s*.36,y-s*.33]],'#ffe56b',dark,X(4));
+    }
+    function bow(x,y,s){
+      c.save();c.translate(x,y);c.scale(s,s);
+      // 左右のリボンと垂れた先。光沢線は入れない。
+      polygon([[-7,5],[-50,65],[-71,46],[-84,49],[-45,-3]],pink,dark,5);
+      polygon([[7,5],[50,65],[71,46],[84,49],[45,-3]],pink,dark,5);
+      polygon([[-8,-5],[-50,-46],[-72,-52],[-77,-29],[-55,-4],[-13,13]],pink,dark,5);
+      polygon([[8,-5],[50,-46],[72,-52],[77,-29],[55,-4],[13,13]],pink,dark,5);
+      line([[-60,-25],[-24,0]],dark,3);line([[60,-25],[24,0]],dark,3);
+      polygon([[-13,-10],[13,-10],[16,10],[0,16],[-16,10]],pink,dark,5);
+      c.restore();
+    }
+    // 四辺は波形レースではなく、まっすぐなリボン状の帯にする。
+    c.lineWidth=edge*.96;c.strokeStyle=pale;c.strokeRect(L,T,R-L,B-T);
+    c.lineWidth=X(7);c.strokeStyle=dark;c.strokeRect(L-edge*.48,T-edge*.48,R-L+edge*.96,B-T+edge*.96);
+    c.lineWidth=X(5);c.strokeStyle=mid;c.strokeRect(L-edge*.34,T-edge*.34,R-L+edge*.68,B-T+edge*.68);
+    c.lineWidth=X(4);c.strokeStyle='#fff1f7';c.strokeRect(L-edge*.2,T-edge*.2,R-L+edge*.4,B-T+edge*.4);
+    // 四辺に縫い目状のドット（写真エリアに入りすぎない）。
+    c.strokeStyle='#ef7da5';c.lineWidth=X(4);c.setLineDash([X(2),X(17)]);
+    c.strokeRect(L,T,R-L,B-T);c.setLineDash([]);
+    // リボン端の折り返し（上・下）。
+    const flap=X(75), fold=X(35);
+    polygon([[L,T-edge*.7],[L-flap,T-edge*.7],[L-flap+fold,T],[L-flap,T+edge*.7],[L,T+edge*.7]],pale,dark,X(5));
+    polygon([[R,T-edge*.7],[R+flap,T-edge*.7],[R+flap-fold,T],[R+flap,T+edge*.7],[R,T+edge*.7]],pale,dark,X(5));
+    polygon([[L,B-edge*.7],[L-flap,B-edge*.7],[L-flap+fold,B],[L-flap,B+edge*.7],[L,B+edge*.7]],pale,dark,X(5));
+    polygon([[R,B-edge*.7],[R+flap,B-edge*.7],[R+flap-fold,B],[R+flap,B+edge*.7],[R,B+edge*.7]],pale,dark,X(5));
+    // ハートとパールを規則的に並べる。
+    for(let i=1;i<=5;i++){
+      const yy=T+(B-T)*i/6;
+      if(i%2) {heart(L,yy,X(1.0));heart(R,yy,X(1.0));}
+      else {dot(L,yy,X(12));dot(R,yy,X(12));}
+    }
+    for(let i=1;i<=5;i++)dot(L+(R-L)*i/6,B,X(10));
+    // 上部のパールガーランド
+    for(const dir of [-1,1]){
+      const cx=w/2+dir*X(340);
+      for(let i=0;i<=7;i++){
+        const t=i/7,xx=cx+dir*(t-.5)*X(155),yy=T+X(5)+Math.sin(t*Math.PI)*X(40);
+        dot(xx,yy,X(10),white,'#b67c89');
+      }
+      star(w/2+dir*X(400),T-X(4),X(21));
+    }
+    // 主役の大きなリボン、下部のハートと小リボン。
+    bow(w/2,T-X(16),X(2.1));
+    heart(L+X(50),B-X(8),X(3.4));
+    dot(L+X(10),B+X(24),X(15));
+    dot(L+X(44),B+X(35),X(14));
+    star(L+X(185),B-X(54),X(25));
+    star(R-X(185),B-X(54),X(25));
+    bow(R-X(45),B-X(10),X(1.18));
+    c.restore();
+  }
   fancyFrame = function(c,w,h,which) {
+    if(which===0){straightRibbonFrame(c,w,h);return;}
     const j=Math.max(0,Math.min(3,which)),z=Math.max(.65,Math.min(w,h)/110);
     const colors=[
       ['#ffd6e9','#ef85b9','#fff0f8'],
