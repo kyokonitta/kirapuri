@@ -363,6 +363,17 @@
     }
     c.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
   }
+  // A案：両端14％だけ透明にし、虹の7色と淡い光彩を同じようにフェードさせる。
+  function rainbowEndFade(c,pts,hex) {
+    const start=pts[0],end=pts[pts.length-1];
+    if(Math.hypot(end[0]-start[0],end[1]-start[1])<.01)return hex;
+    const g=c.createLinearGradient(start[0],start[1],end[0],end[1]);
+    g.addColorStop(0,hex+'00');
+    g.addColorStop(.14,hex);
+    g.addColorStop(.86,hex);
+    g.addColorStop(1,hex+'00');
+    return g;
+  }
   function rainbow(c,fx,now) {
     const pts=fx.points;
     if(!pts?.length)return;
@@ -386,7 +397,7 @@
     const glow=(1-Math.cos(age*Math.PI*2/3400))/2;
     c.save();
     c.globalAlpha=.08+.16*glow;
-    c.strokeStyle='#fff8ff';
+    c.strokeStyle=rainbowEndFade(c,chosen,'#fff8ff');
     c.shadowColor='#f4dfff';
     c.shadowBlur=unit*(5.5+2.5*glow);
     c.lineWidth=unit*7.5;
@@ -401,7 +412,7 @@
         const dx=after[0]-before[0],dy=after[1]-before[1],len=Math.hypot(dx,dy)||1;
         return [p[0]-dy/len*offset,p[1]+dx/len*offset];
       });
-      c.strokeStyle=cols[j];c.lineWidth=unit*1.15;
+      c.strokeStyle=rainbowEndFade(c,shifted,cols[j]);c.lineWidth=unit*1.15;
       smoothRainbowPath(c,shifted);
       c.stroke();
     }
