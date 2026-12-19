@@ -324,6 +324,34 @@
     }
     c.restore();
   }
+  // ハピプリ♡ハート：ハピプリ版のピンクのハート枠（画像なし・コードだけで描く）
+  function happyHeartFrame(c,w,h){
+    const z=Math.max(3,Math.min(w,h)/35),t=z*3.4,r=t*.8;
+    const heart=(x,y,s,fill)=>{
+      c.beginPath();c.moveTo(x,y+s*.95);
+      c.bezierCurveTo(x-s*1.5,y-s*.1,x-s*.9,y-s*1.15,x,y-s*.4);
+      c.bezierCurveTo(x+s*.9,y-s*1.15,x+s*1.5,y-s*.1,x,y+s*.95);
+      c.closePath();
+      c.lineWidth=Math.max(1,s*.28);c.strokeStyle='#fff';c.stroke();
+      c.fillStyle=fill;c.fill();
+    };
+    const inner=()=>{
+      c.moveTo(t+r,t);c.arcTo(w-t,t,w-t,h-t,r);c.arcTo(w-t,h-t,t,h-t,r);
+      c.arcTo(t,h-t,t,t,r);c.arcTo(t,t,w-t,t,r);c.closePath();
+    };
+    c.save();c.lineJoin='round';c.lineCap='round';
+    const g=c.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#ff8cc4');g.addColorStop(.5,'#ffd6ea');g.addColorStop(1,'#ff7ab8');
+    c.beginPath();c.rect(0,0,w,h);inner();
+    c.fillStyle=g;c.fill('evenodd');
+    c.beginPath();inner();c.strokeStyle='#fff';c.lineWidth=Math.max(1,z*.5);c.stroke();
+    const cols=['#ffffff','#ff4f9e','#ffe6f2'],sx=z*3.4;
+    let k=0;
+    for(let x=t*2.4;x<=w-t*2.4;x+=sx){heart(x,t*.5,z*.9,cols[k%3]);heart(x,h-t*.5,z*.9,cols[(k+1)%3]);k++;}
+    for(let y=t*2.4;y<=h-t*2.4;y+=sx){heart(t*.5,y,z*.9,cols[k%3]);heart(w-t*.5,y,z*.9,cols[(k+1)%3]);k++;}
+    [[t*.95,t*.95],[w-t*.95,t*.95],[t*.95,h-t*.95],[w-t*.95,h-t*.95]].forEach(([x,y])=>heart(x,y,z*1.9,'#ff4f9e'));
+    c.restore();
+  }
   // 採用画像を直接重ねる。PNGが未登録・未読込の間は既存描画へフォールバックする。
   const approvedFrameImages={};
   const approvedFramePaths={
@@ -340,6 +368,7 @@
     image.src=srcPath;
   }
   fancyFrame = function(c,w,h,which) {
+    if(which===4){happyHeartFrame(c,w,h);return;}
     if((which===0||which===1)&&approvedFrameImages[which]){c.drawImage(approvedFrameImages[which],0,0,w,h);return;}
     if(which===0){straightRibbonFrame(c,w,h);return;}
     const j=Math.max(0,Math.min(3,which)),z=Math.max(.65,Math.min(w,h)/110);

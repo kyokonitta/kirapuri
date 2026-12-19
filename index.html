@@ -92,7 +92,7 @@ setMode(null);
 /* らくがきメニュー v3: シンプルな動物の顔、ファンシーな枠、なめらかなペン */
 const FACE_STAMPS=[['ねこ','cat'],['うさぎ','rabbit'],['くま','bear'],['パンダ','panda'],['いぬ','dog'],['ペンギン','penguin'],['ひよこ','chick']];
 const STAMP_SECTIONS={'スタンプ':FACE_STAMPS.map(v=>'animal:'+v[1]).concat(['💕','🎀','🌸','🌈','⭐','💗']),'えもじ':[...new Set(KSTAMPS.えもじ.concat(['🐰','🐻','🐱','🐼','🐶','🐧','🐥','💕']))],'ことば':['LOVE','だいすき♡','なかよし','かわいい♡','すき♡','たのしい','ありがとう♡','だいすき','BEST FRIENDS']};
-const FANCY_FRAMES=[['ピンクリボン','#f779b6'],['ゆめのそら','#87bafb'],['おはなレース','#c59bf3'],['ミントレース','#58d4c3']];
+const FANCY_FRAMES=[['ピンクリボン','#f779b6'],['ゆめのそら','#87bafb'],['おはなレース','#c59bf3'],['ミントレース','#58d4c3'],['ハピプリ♡ハート','#ff4f9e']];
 let stampSection='スタンプ',penStroke=null;
 function circle(ctx,x,y,rad,fill,stroke,lineWidth=2){ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}}
 function ellipse(ctx,x,y,rx,ry,fill,stroke,lineWidth=2){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}}
@@ -169,4 +169,4 @@ $('big').onclick=()=>{$('width').value=Math.min(40,Number($('width').value)+3);$
 decorate=function(c,w,h,t){c.save();if(frameOn&&kFrame>=0)fancyFrame(c,w,h,kFrame);for(let i=0;i<sparks.length;i++){const q=sparks[i],z=(.5+.5*Math.sin(t/250+i*2))*Math.max(w,h)/40;c.fillStyle='white';c.font=Math.max(2,z)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(['✦','✧','♡','✳'][kSpark%4],q[0],q[1])}c.restore()};
 setMode(null);
 
-</script><script src="effects-v4.js?v=20261219-png-frame-ready"></script><script src="panda-stamp.js?v=20261217-1"></script><script src="cat-stamp.js?v=20261217-1"></script><script src="bear-stamp.js?v=20261217-1"></script><script src="dog-stamp.js?v=20261217-1"></script><script src="rabbit-stamp.js?v=20261217-2"></script><script src="penguin-stamp.js?v=20261217-2"></script><script src="chick-stamp.js?v=20261217-1"></script><script src="illustrated-stamps.js?v=1"></script><script src="word-stamps.js?v=20261218-1"></script><script src="weather-stamps.js?v=20261219-groups-1"></script><script src="nakayoshi-variants.js?v=20261219-1"></script></body></html>
+</script><script src="effects-v4.js?v=20261219-happy-heart"></script><script src="panda-stamp.js?v=20261217-1"></script><script src="cat-stamp.js?v=20261217-1"></script><script src="bear-stamp.js?v=20261217-1"></script><script src="dog-stamp.js?v=20261217-1"></script><script src="rabbit-stamp.js?v=20261217-2"></script><script src="penguin-stamp.js?v=20261217-2"></script><script src="chick-stamp.js?v=20261217-1"></script><script src="illustrated-stamps.js?v=1"></script><script src="word-stamps.js?v=20261218-1"></script><script src="weather-stamps.js?v=20261219-groups-1"></script><script src="nakayoshi-variants.js?v=20261219-1"></script></body></html>
