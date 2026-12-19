@@ -328,12 +328,15 @@
   function happyHeartFrame(c,w,h){
     const z=Math.max(3,Math.min(w,h)/35),t=z*3.4,r=t*.8;
     const heart=(x,y,s,fill)=>{
-      c.beginPath();c.moveTo(x,y+s*.95);
-      c.bezierCurveTo(x-s*1.5,y-s*.1,x-s*.9,y-s*1.15,x,y-s*.4);
-      c.bezierCurveTo(x+s*.9,y-s*1.15,x+s*1.5,y-s*.1,x,y+s*.95);
+      c.beginPath();c.moveTo(x,y-.35*s);
+      c.bezierCurveTo(x-.2*s,y-.85*s,x-s,y-.85*s,x-s,y-.2*s);
+      c.bezierCurveTo(x-s,y+.3*s,x-.4*s,y+.55*s,x,y+s);
+      c.bezierCurveTo(x+.4*s,y+.55*s,x+s,y+.3*s,x+s,y-.2*s);
+      c.bezierCurveTo(x+s,y-.85*s,x+.2*s,y-.85*s,x,y-.35*s);
       c.closePath();
-      c.lineWidth=Math.max(1,s*.28);c.strokeStyle='#fff';c.stroke();
+      c.lineWidth=Math.max(1.2,s*.34);c.strokeStyle='#fff';c.stroke();
       c.fillStyle=fill;c.fill();
+      if(s>=3){c.beginPath();c.ellipse(x-s*.45,y-s*.4,s*.2,s*.12,-.6,0,Math.PI*2);c.fillStyle='rgba(255,255,255,.75)';c.fill();}
     };
     const inner=()=>{
       c.moveTo(t+r,t);c.arcTo(w-t,t,w-t,h-t,r);c.arcTo(w-t,h-t,t,h-t,r);
@@ -345,11 +348,11 @@
     c.beginPath();c.rect(0,0,w,h);inner();
     c.fillStyle=g;c.fill('evenodd');
     c.beginPath();inner();c.strokeStyle='#fff';c.lineWidth=Math.max(1,z*.5);c.stroke();
-    const cols=['#ffffff','#ff4f9e','#ffe6f2'],sx=z*3.4;
-    let k=0;
-    for(let x=t*2.4;x<=w-t*2.4;x+=sx){heart(x,t*.5,z*.9,cols[k%3]);heart(x,h-t*.5,z*.9,cols[(k+1)%3]);k++;}
-    for(let y=t*2.4;y<=h-t*2.4;y+=sx){heart(t*.5,y,z*.9,cols[k%3]);heart(w-t*.5,y,z*.9,cols[(k+1)%3]);k++;}
-    [[t*.95,t*.95],[w-t*.95,t*.95],[t*.95,h-t*.95],[w-t*.95,h-t*.95]].forEach(([x,y])=>heart(x,y,z*1.9,'#ff4f9e'));
+    const cols=['#ff4f9e','#ff8fc3','#ff6bb0'],sx=z*3.6,a=t*2.4;
+    const nx=Math.max(1,Math.round((w-2*a)/sx)),ny=Math.max(1,Math.round((h-2*a)/sx));
+    for(let i=0;i<=nx;i++){const x=a+(w-2*a)*i/nx;heart(x,t*.5,z*1.05,cols[i%3]);heart(x,h-t*.5,z*1.05,cols[(i+1)%3]);}
+    for(let i=0;i<=ny;i++){const y=a+(h-2*a)*i/ny;heart(t*.5,y,z*1.05,cols[(i+2)%3]);heart(w-t*.5,y,z*1.05,cols[i%3]);}
+    [[t*.95,t*.95],[w-t*.95,t*.95],[t*.95,h-t*.95],[w-t*.95,h-t*.95]].forEach(([x,y])=>heart(x,y,z*2,'#ff2f8e'));
     c.restore();
   }
   // 採用画像を直接重ねる。PNGが未登録・未読込の間は既存描画へフォールバックする。
